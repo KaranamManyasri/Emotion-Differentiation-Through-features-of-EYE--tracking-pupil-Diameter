@@ -1,0 +1,28 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+
+<h3>Advanced AI Prediction</h3>
+
+<div class="card p-4 shadow">
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+    
+        <div class="mb-3">
+            <label>Upload Image</label>
+            <input type="file" name="image" class="form-control" required>
+        </div>
+    
+        <button class="btn btn-primary mt-3">Run Prediction</button>
+    </form>
+
+{% if result %}
+<div class="alert alert-success mt-4">
+    Prediction Result: <b>{{ result }}</b>
+</div>
+{% endif %}
+
+</div>
+
+{% endblock %}

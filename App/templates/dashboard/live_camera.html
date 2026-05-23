@@ -1,0 +1,56 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+
+<h3>Live Emotion Detection</h3>
+
+<div class="card p-4 shadow">
+
+    <video id="video" width="400" autoplay></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <h4 class="mt-3">
+        Emotion: <span id="emotion">Detecting...</span>
+    </h4>
+
+</div>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const emotionText = document.getElementById('emotion');
+
+// Start webcam
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+// Capture frame every 1 second
+setInterval(() => {
+    const context = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const frame = canvas.toDataURL('image/jpeg');
+
+    // Send to backend
+    fetch("{% url 'predict_frame' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            'frame': frame
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        emotionText.innerText = data.emotion + " (" + data.confidence.toFixed(2) + ")";
+    });
+
+}, 1000); // every 1 sec
+</script>
+
+{% endblock %}
